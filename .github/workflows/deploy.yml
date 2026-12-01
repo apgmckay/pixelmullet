@@ -1,0 +1,78 @@
+# Deploys the pixelmullet.com game picker to Cloudflare Pages.
+#
+#   push to main      -> production (pixelmullet.com, www.pixelmullet.com)
+#   pull request      -> a preview at <branch>.pixelmullet.pages.dev
+#   Actions tab       -> "Run workflow" redeploys by hand
+#
+# Repo secrets needed (Settings -> Secrets and variables -> Actions):
+#   CLOUDFLARE_API_TOKEN   API token with  Account > Cloudflare Pages > Edit
+#   CLOUDFLARE_ACCOUNT_ID  your Cloudflare account ID
+# (the same two the Wakeboard 89 repo uses will work here too)
+
+name: Deploy pixelmullet.com
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "public/**"
+      - ".github/workflows/deploy.yml"
+  pull_request:
+    paths:
+      - "public/**"
+  workflow_dispatch:
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PROJECT: pixelmullet   # the Cloudflare Pages project name
+  SITE_DIR: public       # the folder that goes live
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the site is there
+        run: |
+          test -f "$SITE_DIR/index.html" || { echo "No $SITE_DIR/index.html"; exit 1; }
+          # every local picture the page points at must exist
+          missing=0
+          for f in $(grep -oE '(src|href)="(img|games)/[^"]+"' "$SITE_DIR/index.html" | sed -E 's/.*="([^"]+)"/\1/'); do
+            [ -f "$SITE_DIR/$f" ] || { echo "Missing: $f"; missing=1; }
+          done
+          exit $missing
+
+      # first run only: makes the Pages project if it isn't there yet (harmless if it is)
+      - name: Make sure the Pages project exists
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PROJECT }} --production-branch=main
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy ${{ env.SITE_DIR }}
+            --project-name=${{ env.PROJECT }}
+            --branch=${{ github.head_ref || github.ref_name }}
+            --commit-hash=${{ github.sha }}
+            --commit-dirty=true
+
+      - name: Summary
+        run: |
+          echo "### Deployed :rocket:" >> "$GITHUB_STEP_SUMMARY"
+          echo "Branch: \`${{ github.head_ref || github.ref_name }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "URL: ${{ steps.deploy.outputs.deployment-url }}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pixel Mullet — pick a game</title>
+<meta name="description" content="A bit of fun, brought to you by Pixel Mullet. Pick a game and play it in your browser.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta property="og:title" content="Pixel Mullet">
+<meta property="og:description" content="A bit of fun, brought to you by Pixel Mullet.">
+<meta property="og:image" content="https://pixelmullet.com/img/og.png">
+<meta property="og:url" content="https://pixelmullet.com/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#f4fbff; --shadow:#1b2f7a; --edge:#0a0f2a;
+    --cyan:#2fd8ff; --pink:#ff3fa4; --violet:#7a3cff;
+    --px:'Pixelify Sans','VT323',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#000;color:var(--ink)}
+  body{
+    min-height:100vh;min-height:100dvh;
+    font-family:var(--px);
+    display:flex;flex-direction:column;align-items:center;
+    padding:max(28px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* ---------- the Pixel Mullet card: the man on top of the logo, as on the splash ---------- */
+  .brand{width:min(84vw,440px);margin:0 auto 6px;position:relative}
+  .brand h1{margin:0;font-size:0}
+  .brand img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+  .man-wrap{display:block;position:relative;animation:drop .8s .15s both}
+  .logo{animation:scan .65s .7s both}
+  /* he drops in and bounces, snapped to chunky steps like the splash */
+  @keyframes drop{
+    0%{transform:translateY(-120%);animation-timing-function:steps(6,end)}
+    36%{transform:translateY(0);animation-timing-function:steps(3,end)}
+    55%{transform:translateY(-14%);animation-timing-function:steps(3,end)}
+    73%{transform:translateY(0);animation-timing-function:steps(2,end)}
+    86%{transform:translateY(-4%);animation-timing-function:steps(2,end)}
+    100%{transform:translateY(0)}
+  }
+  /* the logo scans in line by line, then flickers on */
+  @keyframes scan{
+    0%{clip-path:inset(0 0 100% 0)}
+    80%{clip-path:inset(0 0 0 0);opacity:1}
+    84%{opacity:.35} 88%{opacity:1} 92%{opacity:.35} 100%{opacity:1;clip-path:inset(0 0 0 0)}
+  }
+  .logo{animation-timing-function:steps(14,end)}
+  /* a glint across his shades */
+  .glint{position:absolute;left:40.6%;top:43.4%;width:26.1%;height:14.9%;overflow:hidden;pointer-events:none}
+  .glint::after{
+    content:"";position:absolute;top:0;bottom:0;left:-30%;width:12%;
+    background:rgba(255,255,255,.85);transform:skewX(-20deg) translateX(-200%);
+    animation:glint .55s 1.6s ease-out both;
+  }
+  .brand:hover .glint::after{animation:glint .55s ease-out both}
+  @keyframes glint{from{transform:skewX(-20deg) translateX(-200%)}to{transform:skewX(-20deg) translateX(1100%)}}
+  .tag{
+    margin:12px 0 0;text-align:center;font-weight:500;
+    font-size:clamp(16px,4.4vw,22px);letter-spacing:.02em;
+    text-shadow:3px 3px 0 var(--shadow);
+    animation:fade .4s 1.35s both;
+  }
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+
+  /* ---------- the list of games ---------- */
+  main{width:min(100%,520px);margin-top:26px;animation:fade .5s 1.45s both}
+  h2{
+    margin:0 0 14px;font-size:clamp(20px,5.4vw,26px);font-weight:700;text-align:center;
+    color:var(--ink);text-shadow:4px 4px 0 var(--shadow);letter-spacing:.04em;
+  }
+  ul.games{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .game{
+    display:flex;align-items:center;gap:14px;
+    padding:10px 14px 10px 10px;text-decoration:none;color:var(--ink);
+    background:#0b0f26;
+    border:3px solid var(--ink);
+    box-shadow:6px 6px 0 var(--shadow), inset 0 0 0 3px var(--edge);
+    transition:transform .08s steps(2), box-shadow .08s steps(2), background .15s;
+    outline:none;
+  }
+  .game:hover,.game:focus-visible{
+    background:linear-gradient(90deg,#103a72,#5a1f6e 55%,#7a1650);
+    transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--pink), inset 0 0 0 3px var(--edge);
+  }
+  .game:active{transform:translate(4px,4px);box-shadow:2px 2px 0 var(--shadow), inset 0 0 0 3px var(--edge)}
+  .thumb{flex:0 0 auto;width:84px;height:76px;display:grid;place-items:center}
+  .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+  .info{flex:1;min-width:0}
+  .name,.blurb{display:block}
+  .name{font-size:clamp(20px,5.6vw,26px);font-weight:700;line-height:1.05;text-shadow:3px 3px 0 var(--shadow)}
+  .blurb{margin-top:4px;font-size:clamp(13px,3.6vw,15px);font-weight:500;color:#a9c8ff;line-height:1.25}
+  .play{
+    flex:0 0 auto;font-weight:700;font-size:15px;letter-spacing:.06em;
+    color:#000;background:var(--cyan);padding:7px 10px 6px;
+    box-shadow:3px 3px 0 var(--edge);
+  }
+  .game:hover .play,.game:focus-visible .play{background:var(--pink);color:var(--ink)}
+  .play::after{content:" ▶"}
+  .soon{
+    margin:18px 0 0;text-align:center;font-size:15px;font-weight:500;color:#6f7fb3;
+  }
+
+  footer{margin-top:auto;padding-top:36px;font-size:13px;color:#56608a;text-align:center}
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="brand">
+  <h1>
+    <span class="man-wrap">
+      <img src="img/pm-man.webp" width="1229" height="538" alt="">
+      <span class="glint" aria-hidden="true"></span>
+    </span>
+    <img class="logo" src="img/pm-logo.webp" width="1229" height="535" alt="Pixel Mullet">
+  </h1>
+  <p class="tag">A bit of fun, brought to you by Pixel Mullet</p>
+</header>
+
+<main>
+  <h2>Pick a game</h2>
+  <ul class="games">
+    <!-- To add a game: copy one <li> block, then change the link, picture, name and blurb. -->
+    <li>
+      <a class="game" href="https://wakeboard89.pixelmullet.com/">
+        <span class="thumb"><img src="games/wakeboard89.webp" width="256" height="233" alt=""></span>
+        <span class="info">
+          <span class="name">Wakeboard 1989</span>
+          <span class="blurb">Carve the wake, throw tricks, chase the sunset.</span>
+        </span>
+        <span class="play">PLAY</span>
+      </a>
+    </li>
+  </ul>
+  <p class="soon">More games coming soon…</p>
+</main>
+
+<footer>© <span id="yr">2026</span> Pixel Mullet</footer>
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>

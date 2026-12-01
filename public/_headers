@@ -1,0 +1,17 @@
+# Cloudflare Pages response headers
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# the page itself: always check for a fresh copy, so new games show up straight away
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# pictures: cache for a day
+/img/*
+  Cache-Control: public, max-age=86400
+/games/*
+  Cache-Control: public, max-age=86400
